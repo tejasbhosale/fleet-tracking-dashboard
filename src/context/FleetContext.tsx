@@ -1,0 +1,410 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  type ReactNode,
+} from 'react';
+import { FleetContext, type FleetContextValue } from './fleetContextStore';
+import {
+  fetchFleetStatistics,
+  fetchVehicleById,
+  fetchVehicles,
+  fetchVehiclesByStatus,
+} from '../services/fleetApi';
+import { FleetWebSocketClient } from '../services/fleetWebSocket';
+import type {
+  FleetStatistics,
+  StatusFilter,
+  Vehicle,
+  WsConnectionStatus,
+} from '../types/fleet';
+import { computeStatisticsFromVehicles } from '../utils/formatters';
+
+/**
+ * Vehicle rows live in `vehicles`, while `statistics` stores the authoritative
+ * payload from `/api/statistics` (falling back to computed stats if unavailable).
+ */
+interface FleetState {
+  vehicles: Vehicle[];
+  statistics: FleetStatistics | null;
+  activeFilter: StatusFilter;
+  selectedVehicleId: string | null;
+  isModalOpen: boolean;
+  isModalLoading: boolean;
+  isLoading: boolean;
+  isFiltering: boolean;
+  error: string | null;
+  wsStatus: WsConnectionStatus;
+  lastSyncAtMs: number | null;
+}
+
+type FleetAction =
+  | { type: 'LOAD_START' }
+  | {
+      type: 'LOAD_SUCCESS';
+      vehicles: Vehicle[];
+      statistics: FleetStatistics | null;
+      syncedAtMs: number;
+    }
+  | { type: 'LOAD_ERROR'; error: string }
+  | { type: 'FILTER_START'; filter: StatusFilter }
+  | {
+      type: 'FILTER_SUCCESS';
+      filter: StatusFilter;
+      vehicles: Vehicle[];
+      syncedAtMs: number;
+    }
+  | { type: 'FILTER_ERROR'; error: string }
+  | { type: 'WS_STATUS'; status: WsConnectionStatus }
+  | { type: 'WS_SNAPSHOT'; vehicles: Vehicle[]; syncedAtMs: number }
+  | { type: 'WS_VEHICLE_UPDATE'; vehicle: Vehicle; syncedAtMs: number }
+  | { type: 'STATS_UPDATED'; statistics: FleetStatistics }
+  | { type: 'OPEN_MODAL'; vehicleId: string }
+  | { type: 'MODAL_DETAIL_LOADED'; vehicle: Vehicle }
+  | { type: 'MODAL_DETAIL_FAILED' }
+  | { type: 'CLOSE_MODAL' }
+  | { type: 'CLEAR_ERROR' };
+
+const initialState: FleetState = {
+  vehicles: [],
+  statistics: null,
+  activeFilter: 'all',
+  selectedVehicleId: null,
+  isModalOpen: false,
+  isModalLoading: false,
+  isLoading: true,
+  isFiltering: false,
+  error: null,
+  wsStatus: 'connecting',
+  lastSyncAtMs: null,
+};
+
+function applyFilter(vehicles: Vehicle[], filter: StatusFilter): Vehicle[] {
+  if (filter === 'all') return vehicles;
+  return vehicles.filter((vehicle) => vehicle.status === filter);
+}
+
+/** Inserts or replaces a vehicle, keeping whichever copy is newer. */
+function upsertVehicle(vehicles: Vehicle[], incoming: Vehicle): Vehicle[] {
+  const index = vehicles.findIndex((item) => item.id === incoming.id);
+  if (index === -1) return [incoming, ...vehicles];
+
+  const existing = vehicles[index];
+  if (Date.parse(existing.lastUpdated) > Date.parse(incoming.lastUpdated)) {
+    return vehicles;
+  }
+  const next = vehicles.slice();
+  next[index] = incoming;
+  return next;
+}
+
+/** Uses the incoming list, but keeps our copy of any vehicle that is newer. */
+function mergeVehicleList(current: Vehicle[], incoming: Vehicle[]): Vehicle[] {
+  const currentById = new Map(current.map((item) => [item.id, item]));
+  return incoming.map((item) => {
+    const existing = currentById.get(item.id);
+    return existing &&
+      Date.parse(existing.lastUpdated) > Date.parse(item.lastUpdated)
+      ? existing
+      : item;
+  });
+}
+
+function fleetReducer(state: FleetState, action: FleetAction): FleetState {
+  switch (action.type) {
+    case 'LOAD_START':
+      return { ...state, isLoading: true, error: null };
+
+    case 'LOAD_SUCCESS':
+      return {
+        ...state,
+        vehicles: mergeVehicleList(state.vehicles, action.vehicles),
+        statistics: action.statistics,
+        isLoading: false,
+        error: null,
+        lastSyncAtMs: action.syncedAtMs,
+      };
+
+    case 'LOAD_ERROR':
+      return { ...state, isLoading: false, error: action.error };
+
+    case 'FILTER_START':
+      return {
+        ...state,
+        activeFilter: action.filter,
+        isFiltering: true,
+        error: null,
+      };
+
+    case 'FILTER_SUCCESS':
+      return {
+        ...state,
+        // A status-filtered response is only a subset, so merge it in rather
+        // than replacing the list (and never overwrite a newer live update).
+        vehicles:
+          action.filter === 'all'
+            ? mergeVehicleList(state.vehicles, action.vehicles)
+            : action.vehicles.reduce(upsertVehicle, state.vehicles),
+        isFiltering: false,
+        lastSyncAtMs: action.syncedAtMs,
+      };
+
+    case 'FILTER_ERROR':
+      return { ...state, isFiltering: false, error: action.error };
+
+    case 'WS_STATUS':
+      return { ...state, wsStatus: action.status };
+
+    case 'WS_SNAPSHOT':
+      return {
+        ...state,
+        vehicles: action.vehicles,
+        statistics: null,
+        isLoading: false,
+        error: null,
+        lastSyncAtMs: action.syncedAtMs,
+      };
+
+    case 'WS_VEHICLE_UPDATE':
+      return {
+        ...state,
+        vehicles: upsertVehicle(state.vehicles, action.vehicle),
+        statistics: null,
+        lastSyncAtMs: action.syncedAtMs,
+      };
+
+    case 'STATS_UPDATED':
+      return {
+        ...state,
+        statistics: action.statistics,
+      };
+
+    case 'OPEN_MODAL':
+      return {
+        ...state,
+        selectedVehicleId: action.vehicleId,
+        isModalOpen: true,
+        isModalLoading: true,
+      };
+
+    case 'MODAL_DETAIL_LOADED':
+      return {
+        ...state,
+        vehicles: upsertVehicle(state.vehicles, action.vehicle),
+        isModalLoading: false,
+      };
+
+    case 'MODAL_DETAIL_FAILED':
+      return { ...state, isModalLoading: false };
+
+    case 'CLOSE_MODAL':
+      // Keep selectedVehicleId so the dialog can play its exit animation.
+      return { ...state, isModalOpen: false, isModalLoading: false };
+
+    case 'CLEAR_ERROR':
+      return { ...state, error: null };
+
+    default:
+      return state;
+  }
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'AbortError';
+}
+
+export function FleetProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(fleetReducer, initialState);
+  const loadAbortRef = useRef<AbortController | null>(null);
+  const filterAbortRef = useRef<AbortController | null>(null);
+  const modalAbortRef = useRef<AbortController | null>(null);
+  const statsAbortRef = useRef<AbortController | null>(null);
+
+  const loadVehicles = useCallback(async () => {
+    loadAbortRef.current?.abort();
+    const controller = new AbortController();
+    loadAbortRef.current = controller;
+
+    dispatch({ type: 'LOAD_START' });
+    try {
+      const [vehicles, statistics] = await Promise.all([
+        fetchVehicles(controller.signal),
+        // Statistics are optional: without them we compute our own from vehicles.
+        fetchFleetStatistics(controller.signal).catch((err: unknown) => {
+          if (isAbortError(err)) throw err;
+          return null;
+        }),
+      ]);
+      dispatch({
+        type: 'LOAD_SUCCESS',
+        vehicles,
+        statistics,
+        syncedAtMs: Date.now(),
+      });
+    } catch (err) {
+      if (isAbortError(err)) return;
+      const message =
+        err instanceof Error ? err.message : 'Unable to load fleet data.';
+      dispatch({ type: 'LOAD_ERROR', error: message });
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadVehicles();
+    return () => loadAbortRef.current?.abort();
+  }, [loadVehicles]);
+
+  useEffect(() => {
+    const syncStatsFromServer = async () => {
+      statsAbortRef.current?.abort();
+      const controller = new AbortController();
+      statsAbortRef.current = controller;
+      try {
+        const statistics = await fetchFleetStatistics(controller.signal);
+        dispatch({ type: 'STATS_UPDATED', statistics });
+      } catch (err) {
+        if (isAbortError(err)) return;
+        // Keep existing or fallback computed statistics on transient failure
+      }
+    };
+
+    const wsClient = new FleetWebSocketClient({
+      onStatusChange: (status) => {
+        dispatch({ type: 'WS_STATUS', status });
+      },
+      onVehiclesSnapshot: (vehicles) => {
+        dispatch({ type: 'WS_SNAPSHOT', vehicles, syncedAtMs: Date.now() });
+        void syncStatsFromServer();
+      },
+      onVehicleUpdated: (vehicle) => {
+        dispatch({ type: 'WS_VEHICLE_UPDATE', vehicle, syncedAtMs: Date.now() });
+        void syncStatsFromServer();
+      },
+      onStatisticsUpdated: (statistics) => {
+        dispatch({ type: 'STATS_UPDATED', statistics });
+      },
+    });
+
+    wsClient.connect();
+    return () => {
+      statsAbortRef.current?.abort();
+      wsClient.disconnect();
+    };
+  }, []);
+
+  const setFilter = useCallback(async (filter: StatusFilter) => {
+    filterAbortRef.current?.abort();
+    const controller = new AbortController();
+    filterAbortRef.current = controller;
+
+    dispatch({ type: 'FILTER_START', filter });
+    try {
+      const vehicles =
+        filter === 'all'
+          ? await fetchVehicles(controller.signal)
+          : await fetchVehiclesByStatus(filter, controller.signal);
+
+      dispatch({
+        type: 'FILTER_SUCCESS',
+        filter,
+        vehicles,
+        syncedAtMs: Date.now(),
+      });
+    } catch (err) {
+      if (isAbortError(err)) return;
+      const message =
+        err instanceof Error ? err.message : 'Unable to filter vehicles.';
+      dispatch({ type: 'FILTER_ERROR', error: message });
+    }
+  }, []);
+
+  const openVehicleModal = useCallback(async (vehicle: Vehicle) => {
+    modalAbortRef.current?.abort();
+    const controller = new AbortController();
+    modalAbortRef.current = controller;
+
+    dispatch({ type: 'OPEN_MODAL', vehicleId: vehicle.id });
+    try {
+      const freshDetail = await fetchVehicleById(vehicle.id, controller.signal);
+      dispatch({ type: 'MODAL_DETAIL_LOADED', vehicle: freshDetail });
+    } catch (err) {
+      if (isAbortError(err)) return;
+      dispatch({ type: 'MODAL_DETAIL_FAILED' });
+    }
+  }, []);
+
+  const closeVehicleModal = useCallback(() => {
+    modalAbortRef.current?.abort();
+    dispatch({ type: 'CLOSE_MODAL' });
+  }, []);
+
+  const clearError = useCallback(() => {
+    dispatch({ type: 'CLEAR_ERROR' });
+  }, []);
+
+  const { vehicles, activeFilter, selectedVehicleId, lastSyncAtMs } = state;
+
+  const visibleVehicles = useMemo(
+    () => applyFilter(vehicles, activeFilter),
+    [vehicles, activeFilter],
+  );
+
+  const statistics = useMemo(
+    () =>
+      state.statistics ??
+      (lastSyncAtMs === null
+        ? null
+        : computeStatisticsFromVehicles(
+            vehicles,
+            new Date(lastSyncAtMs).toISOString(),
+          )),
+    [state.statistics, vehicles, lastSyncAtMs],
+  );
+
+  const selectedVehicle = useMemo(
+    () => vehicles.find((item) => item.id === selectedVehicleId) ?? null,
+    [vehicles, selectedVehicleId],
+  );
+
+  const value = useMemo<FleetContextValue>(
+    () => ({
+      allVehicles: vehicles,
+      visibleVehicles,
+      statistics,
+      activeFilter,
+      selectedVehicle,
+      isModalOpen: state.isModalOpen,
+      isModalLoading: state.isModalLoading,
+      isLoading: state.isLoading,
+      isFiltering: state.isFiltering,
+      error: state.error,
+      wsStatus: state.wsStatus,
+      lastSyncAtMs,
+      setFilter,
+      refreshFleet: loadVehicles,
+      openVehicleModal,
+      closeVehicleModal,
+      clearError,
+    }),
+    [
+      state,
+      vehicles,
+      visibleVehicles,
+      statistics,
+      activeFilter,
+      selectedVehicle,
+      lastSyncAtMs,
+      setFilter,
+      loadVehicles,
+      openVehicleModal,
+      closeVehicleModal,
+      clearError,
+    ],
+  );
+
+  return (
+    <FleetContext.Provider value={value}>{children}</FleetContext.Provider>
+  );
+}
