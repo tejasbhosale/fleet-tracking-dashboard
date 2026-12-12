@@ -1,6 +1,10 @@
 import { Box, ButtonBase, Typography } from '@mui/material';
 import TimelineRoundedIcon from '@mui/icons-material/TimelineRounded';
-import type { FleetStatistics, StatusFilter } from '../../types/fleet';
+import type {
+  FleetStatistics,
+  StatusFilter,
+  VehicleStatus,
+} from '../../types/fleet';
 import { STATUS_META } from '../../utils/formatters';
 
 interface StatusFilterGridProps {
@@ -17,6 +21,12 @@ interface FilterOption {
   count: number;
 }
 
+const FILTER_STATUSES: readonly VehicleStatus[] = [
+  'idle',
+  'en_route',
+  'delivered',
+];
+
 export function StatusFilterGrid({
   activeFilter,
   statistics,
@@ -30,24 +40,12 @@ export function StatusFilterGrid({
       dotColor: '#2563eb',
       count: statistics?.total ?? fallbackTotal,
     },
-    {
-      key: 'idle',
-      label: STATUS_META.idle.label,
-      dotColor: STATUS_META.idle.dotColor,
-      count: statistics?.idle ?? 0,
-    },
-    {
-      key: 'en_route',
-      label: STATUS_META.en_route.label,
-      dotColor: STATUS_META.en_route.dotColor,
-      count: statistics?.en_route ?? 0,
-    },
-    {
-      key: 'delivered',
-      label: STATUS_META.delivered.label,
-      dotColor: STATUS_META.delivered.dotColor,
-      count: statistics?.delivered ?? 0,
-    },
+    ...FILTER_STATUSES.map((status) => ({
+      key: status,
+      label: STATUS_META[status].label,
+      dotColor: STATUS_META[status].dotColor,
+      count: statistics?.[status] ?? 0,
+    })),
   ];
 
   return (

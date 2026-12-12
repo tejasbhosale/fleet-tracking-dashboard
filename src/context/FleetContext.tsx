@@ -4,6 +4,7 @@ import {
   useMemo,
   useReducer,
   useRef,
+  type MutableRefObject,
   type ReactNode,
 } from 'react';
 import { FleetContext, type FleetContextValue } from './fleetContextStore';
@@ -86,17 +87,23 @@ function applyFilter(vehicles: Vehicle[], filter: StatusFilter): Vehicle[] {
   return vehicles.filter((vehicle) => vehicle.status === filter);
 }
 
+function pickNewerVehicle(existing: Vehicle, incoming: Vehicle): Vehicle {
+  return Date.parse(existing.lastUpdated) > Date.parse(incoming.lastUpdated)
+    ? existing
+    : incoming;
+}
+
 /** Inserts or replaces a vehicle, keeping whichever copy is newer. */
 function upsertVehicle(vehicles: Vehicle[], incoming: Vehicle): Vehicle[] {
   const index = vehicles.findIndex((item) => item.id === incoming.id);
   if (index === -1) return [incoming, ...vehicles];
 
   const existing = vehicles[index];
-  if (Date.parse(existing.lastUpdated) > Date.parse(incoming.lastUpdated)) {
-    return vehicles;
-  }
+  const winner = pickNewerVehicle(existing, incoming);
+  if (winner === existing) return vehicles;
+
   const next = vehicles.slice();
-  next[index] = incoming;
+  next[index] = winner;
   return next;
 }
 
@@ -105,10 +112,7 @@ function mergeVehicleList(current: Vehicle[], incoming: Vehicle[]): Vehicle[] {
   const currentById = new Map(current.map((item) => [item.id, item]));
   return incoming.map((item) => {
     const existing = currentById.get(item.id);
-    return existing &&
-      Date.parse(existing.lastUpdated) > Date.parse(item.lastUpdated)
-      ? existing
-      : item;
+    return existing ? pickNewerVehicle(existing, item) : item;
   });
 }
 
@@ -215,24 +219,35 @@ function isAbortError(error: unknown): boolean {
   return error instanceof DOMException && error.name === 'AbortError';
 }
 
+function abortPending(ref: MutableRefObject<AbortController | null>): void {
+  ref.current?.abort();
+  ref.current = null;
+}
+
+function nextAbortSignal(
+  ref: MutableRefObject<AbortController | null>,
+): AbortSignal {
+  abortPending(ref);
+  const controller = new AbortController();
+  ref.current = controller;
+  return controller.signal;
+}
+
 export function FleetProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(fleetReducer, initialState);
   const loadAbortRef = useRef<AbortController | null>(null);
   const filterAbortRef = useRef<AbortController | null>(null);
   const modalAbortRef = useRef<AbortController | null>(null);
-  const statsAbortRef = useRef<AbortController | null>(null);
 
   const loadVehicles = useCallback(async () => {
-    loadAbortRef.current?.abort();
-    const controller = new AbortController();
-    loadAbortRef.current = controller;
+    const signal = nextAbortSignal(loadAbortRef);
 
     dispatch({ type: 'LOAD_START' });
     try {
       const [vehicles, statistics] = await Promise.all([
-        fetchVehicles(controller.signal),
+        fetchVehicles(signal),
         // Statistics are optional: without them we compute our own from vehicles.
-        fetchFleetStatistics(controller.signal).catch((err: unknown) => {
+        fetchFleetStatistics(signal).catch((err: unknown) => {
           if (isAbortError(err)) throw err;
           return null;
         }),
@@ -253,14 +268,16 @@ export function FleetProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void loadVehicles();
-    return () => loadAbortRef.current?.abort();
+    return () => abortPending(loadAbortRef);
   }, [loadVehicles]);
 
   useEffect(() => {
+    let statsController: AbortController | null = null;
+
     const syncStatsFromServer = async () => {
-      statsAbortRef.current?.abort();
+      statsController?.abort();
       const controller = new AbortController();
-      statsAbortRef.current = controller;
+      statsController = controller;
       try {
         const statistics = await fetchFleetStatistics(controller.signal);
         dispatch({ type: 'STATS_UPDATED', statistics });
@@ -289,22 +306,20 @@ export function FleetProvider({ children }: { children: ReactNode }) {
 
     wsClient.connect();
     return () => {
-      statsAbortRef.current?.abort();
+      statsController?.abort();
       wsClient.disconnect();
     };
   }, []);
 
   const setFilter = useCallback(async (filter: StatusFilter) => {
-    filterAbortRef.current?.abort();
-    const controller = new AbortController();
-    filterAbortRef.current = controller;
+    const signal = nextAbortSignal(filterAbortRef);
 
     dispatch({ type: 'FILTER_START', filter });
     try {
       const vehicles =
         filter === 'all'
-          ? await fetchVehicles(controller.signal)
-          : await fetchVehiclesByStatus(filter, controller.signal);
+          ? await fetchVehicles(signal)
+          : await fetchVehiclesByStatus(filter, signal);
 
       dispatch({
         type: 'FILTER_SUCCESS',
@@ -321,13 +336,11 @@ export function FleetProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const openVehicleModal = useCallback(async (vehicle: Vehicle) => {
-    modalAbortRef.current?.abort();
-    const controller = new AbortController();
-    modalAbortRef.current = controller;
+    const signal = nextAbortSignal(modalAbortRef);
 
     dispatch({ type: 'OPEN_MODAL', vehicleId: vehicle.id });
     try {
-      const freshDetail = await fetchVehicleById(vehicle.id, controller.signal);
+      const freshDetail = await fetchVehicleById(vehicle.id, signal);
       dispatch({ type: 'MODAL_DETAIL_LOADED', vehicle: freshDetail });
     } catch (err) {
       if (isAbortError(err)) return;
@@ -336,7 +349,7 @@ export function FleetProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const closeVehicleModal = useCallback(() => {
-    modalAbortRef.current?.abort();
+    abortPending(modalAbortRef);
     dispatch({ type: 'CLOSE_MODAL' });
   }, []);
 
@@ -344,7 +357,18 @@ export function FleetProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'CLEAR_ERROR' });
   }, []);
 
-  const { vehicles, activeFilter, selectedVehicleId, lastSyncAtMs } = state;
+  const {
+    vehicles,
+    activeFilter,
+    selectedVehicleId,
+    isModalOpen,
+    isModalLoading,
+    isLoading,
+    isFiltering,
+    error,
+    wsStatus,
+    lastSyncAtMs,
+  } = state;
 
   const visibleVehicles = useMemo(
     () => applyFilter(vehicles, activeFilter),
@@ -375,12 +399,12 @@ export function FleetProvider({ children }: { children: ReactNode }) {
       statistics,
       activeFilter,
       selectedVehicle,
-      isModalOpen: state.isModalOpen,
-      isModalLoading: state.isModalLoading,
-      isLoading: state.isLoading,
-      isFiltering: state.isFiltering,
-      error: state.error,
-      wsStatus: state.wsStatus,
+      isModalOpen,
+      isModalLoading,
+      isLoading,
+      isFiltering,
+      error,
+      wsStatus,
       lastSyncAtMs,
       setFilter,
       refreshFleet: loadVehicles,
@@ -389,12 +413,17 @@ export function FleetProvider({ children }: { children: ReactNode }) {
       clearError,
     }),
     [
-      state,
       vehicles,
       visibleVehicles,
       statistics,
       activeFilter,
       selectedVehicle,
+      isModalOpen,
+      isModalLoading,
+      isLoading,
+      isFiltering,
+      error,
+      wsStatus,
       lastSyncAtMs,
       setFilter,
       loadVehicles,

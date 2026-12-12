@@ -45,37 +45,41 @@ export function getStatusMeta(status: string): StatusMeta {
   return { ...STATUS_META.idle, label, badgeText: label.toUpperCase() };
 }
 
-export function formatDateTime(isoString: string | null | undefined): string {
-  if (!isoString) return '-';
+const DATE_FORMATTER = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+
+const TIME_FORMATTER = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hour12: false,
+});
+
+const SHORT_TIME_FORMATTER = new Intl.DateTimeFormat('en-GB', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+});
+
+function parseValidDate(isoString: string | null | undefined): Date | null {
+  if (!isoString) return null;
   const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return '-';
+  return Number.isNaN(date.getTime()) ? null : date;
+}
 
-  const datePart = new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(date);
-
-  const timePart = new Intl.DateTimeFormat('en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  }).format(date);
-
-  return `${datePart}, ${timePart}`;
+export function formatDateTime(isoString: string | null | undefined): string {
+  const date = parseValidDate(isoString);
+  if (!date) return '-';
+  return `${DATE_FORMATTER.format(date)}, ${TIME_FORMATTER.format(date)}`;
 }
 
 export function formatShortTime(isoString: string | null | undefined): string {
-  if (!isoString) return '--:--';
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return '--:--';
-
-  return new Intl.DateTimeFormat('en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  }).format(date);
+  const date = parseValidDate(isoString);
+  if (!date) return '--:--';
+  return SHORT_TIME_FORMATTER.format(date);
 }
 
 export function formatCoordinates(
