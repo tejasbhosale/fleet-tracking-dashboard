@@ -50,18 +50,3 @@ export type WsConnectionStatus =
   | 'connected'
   | 'reconnecting'
   | 'disconnected';
-
-export interface WsVehiclesPayload {
-  type: 'initial_data' | 'vehicle_update' | 'vehicles_update' | 'update' | string;
-  data: Vehicle | Vehicle[];
-  statistics?: FleetStatistics;
-  timestamp?: string;
-}
-
-export interface WsStatisticsPayload {
-  type: 'statistics' | 'statistics_update';
-  data: FleetStatistics;
-  timestamp?: string;
-}
-
-export type FleetWebSocketMessage = WsVehiclesPayload | WsStatisticsPayload;

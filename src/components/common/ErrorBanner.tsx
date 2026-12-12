@@ -15,7 +15,7 @@ export function ErrorBanner({
     <Alert
       severity="error"
       onClose={onDismiss}
-      sx={{ mb: 2, borderRadius: 2 }}
+      sx={{ m: 2, borderRadius: 2 }}
       action={
         <Button color="inherit" size="small" onClick={onRetry}>
           Retry

@@ -1,4 +1,4 @@
-import { Stack } from '@mui/material';
+import { Box, Stack } from '@mui/material';
 import { useFleet } from '../../hooks/useFleet';
 import { FleetStatsGrid } from '../vehicles/FleetStatsGrid';
 import { LiveStatusPill } from '../vehicles/LiveStatusPill';
@@ -15,22 +15,32 @@ export function Sidebar() {
   } = useFleet();
 
   return (
-    <Stack
+    <Box
       component="aside"
-      spacing={2.5}
       sx={{
-        width: { xs: '100%', md: 264 },
+        width: { xs: '100%', md: 300 },
         flexShrink: 0,
+        overflowY: { md: 'auto' },
+        borderStyle: 'solid',
+        borderColor: 'divider',
+        borderWidth: { xs: '0 0 1px', md: '0 1px 0 0' },
       }}
     >
-      <LiveStatusPill status={wsStatus} />
-      <StatusFilterGrid
-        activeFilter={activeFilter}
-        statistics={statistics}
-        fallbackTotal={allVehicles.length}
-        onSelectFilter={setFilter}
-      />
-      <FleetStatsGrid statistics={statistics} lastSyncAtMs={lastSyncAtMs} />
-    </Stack>
+      <Stack
+        spacing={2}
+        sx={{ p: 2, borderBottom: '1px solid', borderColor: 'divider' }}
+      >
+        <LiveStatusPill status={wsStatus} />
+        <StatusFilterGrid
+          activeFilter={activeFilter}
+          statistics={statistics}
+          fallbackTotal={allVehicles.length}
+          onSelectFilter={setFilter}
+        />
+      </Stack>
+      <Box sx={{ p: 2 }}>
+        <FleetStatsGrid statistics={statistics} lastSyncAtMs={lastSyncAtMs} />
+      </Box>
+    </Box>
   );
 }

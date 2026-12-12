@@ -2,7 +2,7 @@ import { Box, Paper, Typography } from '@mui/material';
 import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
 import GroupOutlinedIcon from '@mui/icons-material/GroupOutlined';
 import ShowChartRoundedIcon from '@mui/icons-material/ShowChartRounded';
-import SpeedRoundedIcon from '@mui/icons-material/SpeedRounded';
+import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded';
 import type { ReactNode } from 'react';
 import { useRelativeTime } from '../../hooks/useRelativeTime';
 import type { FleetStatistics } from '../../types/fleet';
@@ -41,7 +41,7 @@ export function FleetStatsGrid({
     {
       label: 'AVG SPEED',
       value: avgSpeedDisplay,
-      icon: <SpeedRoundedIcon sx={{ fontSize: 12 }} />,
+      icon: <TrendingUpRoundedIcon sx={{ fontSize: 12 }} />,
     },
     {
       label: 'MOVING',
@@ -58,7 +58,7 @@ export function FleetStatsGrid({
   return (
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1.25 }}>
-        <AccessTimeRoundedIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
+        <AccessTimeRoundedIcon sx={{ fontSize: 16, color: 'text.primary' }} />
         <Typography
           variant="subtitle2"
           sx={{ fontWeight: 700, fontSize: '0.8125rem', color: 'text.primary' }}
@@ -108,9 +108,8 @@ export function FleetStatsGrid({
               {item.icon}
               <Typography
                 sx={{
-                  fontSize: '0.625rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.04em',
+                  fontSize: '0.6875rem',
+                  letterSpacing: '0.02em',
                 }}
               >
                 {item.label}
@@ -123,6 +122,9 @@ export function FleetStatsGrid({
       <Box
         sx={{
           mt: 1.5,
+          py: 1,
+          borderRadius: 1,
+          bgcolor: '#f8fafc',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',

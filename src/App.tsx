@@ -1,4 +1,4 @@
-import { Box, Container, CssBaseline, ThemeProvider } from '@mui/material';
+import { Box, CssBaseline, ThemeProvider } from '@mui/material';
 import { ErrorBanner } from './components/common/ErrorBanner';
 import { Header } from './components/layout/Header';
 import { Sidebar } from './components/layout/Sidebar';
@@ -25,43 +25,50 @@ function DashboardContent() {
   } = useFleet();
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', py: 3 }}>
-      <Container maxWidth="xl">
-        <Header />
+    <Box
+      sx={{
+        display: 'flex',
+        flexDirection: 'column',
+        // On desktop the page fills the screen and only the table scrolls.
+        height: { md: '100vh' },
+        px: { xs: 1, md: 4 },
+        py: { xs: 1, md: 3 },
+      }}
+    >
+      <Header />
 
-        {error && (
-          <ErrorBanner
-            message={error}
-            onRetry={() => void refreshFleet()}
-            onDismiss={clearError}
-          />
-        )}
-
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: { xs: 'column', md: 'row' },
-            alignItems: { xs: 'stretch', md: 'flex-start' },
-            gap: 2.5,
-          }}
-        >
-          <Sidebar />
-          <VehicleTable
-            vehicles={visibleVehicles}
-            isLoading={isLoading}
-            isFiltering={isFiltering}
-            wsStatus={wsStatus}
-            onSelectVehicle={openVehicleModal}
-          />
-        </Box>
-
-        <VehicleDetailModal
-          vehicle={selectedVehicle}
-          open={isModalOpen}
-          isLoading={isModalLoading}
-          onClose={closeVehicleModal}
+      {error && (
+        <ErrorBanner
+          message={error}
+          onRetry={() => void refreshFleet()}
+          onDismiss={clearError}
         />
-      </Container>
+      )}
+
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
+          flex: 1,
+          minHeight: 0,
+        }}
+      >
+        <Sidebar />
+        <VehicleTable
+          vehicles={visibleVehicles}
+          isLoading={isLoading}
+          isFiltering={isFiltering}
+          wsStatus={wsStatus}
+          onSelectVehicle={openVehicleModal}
+        />
+      </Box>
+
+      <VehicleDetailModal
+        vehicle={selectedVehicle}
+        open={isModalOpen}
+        isLoading={isModalLoading}
+        onClose={closeVehicleModal}
+      />
     </Box>
   );
 }

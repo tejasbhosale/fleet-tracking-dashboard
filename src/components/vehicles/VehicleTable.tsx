@@ -1,7 +1,6 @@
 import {
   Box,
   LinearProgress,
-  Paper,
   Skeleton,
   Table,
   TableBody,
@@ -49,14 +48,9 @@ export function VehicleTable({
   const isLive = wsStatus === 'connected';
 
   return (
-    <Paper
-      sx={{
-        flex: 1,
-        minWidth: 0,
-        borderRadius: 2.5,
-        overflow: 'hidden',
-        bgcolor: 'background.paper',
-      }}
+    <Box
+      component="section"
+      sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}
     >
       <Box
         sx={{
@@ -76,39 +70,38 @@ export function VehicleTable({
           Vehicles ({vehicles.length})
         </Typography>
 
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-          <Box
-            component="span"
-            sx={{
-              width: 7,
-              height: 7,
-              borderRadius: '50%',
-              bgcolor: isLive ? '#16a34a' : '#f59e0b',
-            }}
-          />
-          <Typography
-            variant="caption"
-            sx={{
-              fontWeight: 600,
-              fontSize: '0.75rem',
-              color: isLive ? '#16a34a' : '#b45309',
-            }}
-          >
-            {isLive ? 'Live' : 'Syncing'}
-          </Typography>
-        </Box>
+        <Typography
+          component="span"
+          sx={{
+            px: 1.25,
+            py: 0.5,
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 99,
+            fontWeight: 600,
+            fontSize: '0.75rem',
+            lineHeight: 1.4,
+            color: isLive ? '#2a7a50' : '#b45309',
+          }}
+        >
+          {isLive ? 'Live' : 'Syncing'}
+        </Typography>
       </Box>
 
       {isFiltering && <LinearProgress sx={{ height: 2 }} />}
 
-      <TableContainer sx={{ maxHeight: { md: 'calc(100vh - 160px)' } }}>
+      <TableContainer sx={{ flex: 1 }}>
         <Table
           stickyHeader
           size="small"
           aria-label="Fleet vehicles table"
           sx={{
-            '& .MuiTableCell-root': {
-              px: 1.25,
+            '& .MuiTableCell-root': { px: 1.25 },
+            '& .MuiTableCell-body': {
+              py: 0.75,
+              fontSize: '0.75rem',
+              fontVariantNumeric: 'tabular-nums',
+              borderColor: 'divider',
             },
           }}
         >
@@ -118,11 +111,11 @@ export function VehicleTable({
                 <TableCell
                   key={column}
                   sx={{
-                    bgcolor: '#ffffff',
-                    color: '#475569',
+                    bgcolor: '#f8fafc',
+                    color: '#334155',
                     fontWeight: 600,
                     fontSize: '0.75rem',
-                    py: 1.25,
+                    py: 1,
                     whiteSpace: 'nowrap',
                     borderBottom: '1px solid #e2e8f0',
                   }}
@@ -138,7 +131,7 @@ export function VehicleTable({
               Array.from({ length: 8 }).map((_, index) => (
                 <TableRow key={index}>
                   {COLUMNS.map((col) => (
-                    <TableCell key={col} sx={{ py: 1.5 }}>
+                    <TableCell key={col}>
                       <Skeleton variant="text" width="80%" />
                     </TableCell>
                   ))}
@@ -146,8 +139,8 @@ export function VehicleTable({
               ))
             ) : vehicles.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={COLUMNS.length} sx={{ py: 6, textAlign: 'center' }}>
-                  <Typography variant="body2" color="text.secondary">
+                <TableCell colSpan={COLUMNS.length} align="center">
+                  <Typography variant="body2" color="text.secondary" sx={{ py: 5 }}>
                     No vehicles match the selected status filter.
                   </Typography>
                 </TableCell>
@@ -167,7 +160,6 @@ export function VehicleTable({
                   }}
                   sx={{
                     cursor: 'pointer',
-                    '&:last-child td': { borderBottom: 0 },
                     '&:hover': { bgcolor: '#f8fafc' },
                     '&:focus-visible': {
                       outline: '2px solid #2563eb',
@@ -175,92 +167,47 @@ export function VehicleTable({
                     },
                   }}
                 >
-                  <TableCell sx={{ py: 1.25, whiteSpace: 'nowrap' }}>
-                    <Typography
-                      component="span"
-                      sx={{
-                        color: '#2563eb',
-                        fontWeight: 700,
-                        fontSize: '0.75rem',
-                      }}
-                    >
-                      {vehicle.vehicleNumber}
-                    </Typography>
-                  </TableCell>
-
                   <TableCell
                     sx={{
-                      py: 1.25,
-                      fontSize: '0.75rem',
-                      color: 'text.primary',
+                      color: '#2563eb',
+                      textDecoration: 'underline',
                       whiteSpace: 'nowrap',
                     }}
                   >
+                    {vehicle.vehicleNumber}
+                  </TableCell>
+                  <TableCell sx={{ whiteSpace: 'nowrap' }}>
                     {vehicle.driverName}
                   </TableCell>
-
-                  <TableCell sx={{ py: 1.25 }}>
+                  <TableCell>
                     <StatusBadge status={vehicle.status} />
                   </TableCell>
-
-                  <TableCell
-                    sx={{
-                      py: 1.25,
-                      fontSize: '0.75rem',
-                      fontWeight: 700,
-                      color: 'text.primary',
-                      whiteSpace: 'nowrap',
-                      fontVariantNumeric: 'tabular-nums',
-                    }}
-                  >
-                    {formatSpeed(vehicle.speed)}
+                  <TableCell>
+                    <Box
+                      component="span"
+                      sx={{
+                        display: 'inline-block',
+                        px: 0.9,
+                        py: 0.25,
+                        borderRadius: 1,
+                        bgcolor: '#f3f4f6',
+                        fontWeight: 700,
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {formatSpeed(vehicle.speed)}
+                    </Box>
                   </TableCell>
-
-                  <TableCell
-                    sx={{
-                      py: 1.25,
-                      fontSize: '0.75rem',
-                      color: 'text.primary',
-                    }}
-                  >
-                    {vehicle.destination}
-                  </TableCell>
-
-                  <TableCell
-                    sx={{
-                      py: 1.25,
-                      fontSize: '0.75rem',
-                      color: 'text.primary',
-                      whiteSpace: 'nowrap',
-                      fontVariantNumeric: 'tabular-nums',
-                    }}
-                  >
+                  <TableCell>{vehicle.destination}</TableCell>
+                  <TableCell>
                     {vehicle.estimatedArrival
                       ? formatShortTime(vehicle.estimatedArrival)
                       : '-'}
                   </TableCell>
-
-                  <TableCell
-                    sx={{
-                      py: 1.25,
-                      fontSize: '0.75rem',
-                      color: 'text.primary',
-                      whiteSpace: 'nowrap',
-                      fontVariantNumeric: 'tabular-nums',
-                    }}
-                  >
+                  <TableCell sx={{ whiteSpace: 'nowrap' }}>
                     {formatDateTime(vehicle.lastUpdated)}
                   </TableCell>
-
-                  <TableCell
-                    sx={{
-                      py: 1.25,
-                      fontSize: '0.75rem',
-                      color: 'text.primary',
-                      whiteSpace: 'nowrap',
-                      fontVariantNumeric: 'tabular-nums',
-                    }}
-                  >
+                  <TableCell sx={{ whiteSpace: 'nowrap' }}>
                     {formatCoordinates(vehicle.currentLocation, 4)}
                   </TableCell>
                 </TableRow>
@@ -269,6 +216,6 @@ export function VehicleTable({
           </TableBody>
         </Table>
       </TableContainer>
-    </Paper>
+    </Box>
   );
 }

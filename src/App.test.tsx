@@ -162,7 +162,7 @@ describe('App integration', () => {
 
     render(<App />);
     expect(await screen.findByText('Vehicles (3)')).toBeInTheDocument();
-    expect(screen.getByText('All ( 3 )')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /All.*3/ })).toBeInTheDocument();
     expect(screen.queryByText('stats down')).not.toBeInTheDocument();
   });
 

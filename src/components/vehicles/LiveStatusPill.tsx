@@ -11,9 +11,9 @@ const WS_STATUS_DISPLAY: Record<
   WsConnectionStatus,
   { label: string; color: string }
 > = {
-  connected: { label: 'Live Updates Active', color: '#16a34a' },
-  connecting: { label: 'Connecting Live Feed...', color: '#f59e0b' },
-  reconnecting: { label: 'Reconnecting Live Feed...', color: '#f59e0b' },
+  connected: { label: 'Live Updates Active', color: '#2a7a50' },
+  connecting: { label: 'Connecting Live Feed...', color: '#b45309' },
+  reconnecting: { label: 'Reconnecting Live Feed...', color: '#b45309' },
   disconnected: { label: 'Live Updates Paused', color: '#dc2626' },
 };
 
@@ -38,7 +38,7 @@ export function LiveStatusPill({ status }: LiveStatusPillProps) {
       <StatusIcon sx={{ fontSize: 17, color, flexShrink: 0 }} />
       <Typography
         variant="body2"
-        sx={{ fontWeight: 600, fontSize: '0.8125rem', color: 'text.primary' }}
+        sx={{ fontSize: '0.875rem', color }}
       >
         {label}
       </Typography>

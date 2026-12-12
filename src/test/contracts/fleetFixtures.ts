@@ -3,7 +3,6 @@ import type {
   ApiSuccessResponse,
   FleetStatistics,
   Vehicle,
-  WsVehiclesPayload,
 } from '../../types/fleet';
 
 /**
@@ -113,7 +112,7 @@ export const CONTRACT_INVALID_STATUS_ERROR_RESPONSE: ApiErrorResponse = {
   message: 'Status must be one of: idle, en_route, delivered',
 };
 
-export const CONTRACT_WS_INITIAL_DATA_MESSAGE: WsVehiclesPayload = {
+export const CONTRACT_WS_INITIAL_DATA_MESSAGE = {
   type: 'initial_data',
   data: CONTRACT_VEHICLES,
 };

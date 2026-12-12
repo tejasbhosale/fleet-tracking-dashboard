@@ -6,33 +6,29 @@ export interface StatusMeta {
   dotColor: string;
   bgColor: string;
   textColor: string;
-  borderColor: string;
 }
 
 export const STATUS_META: Record<VehicleStatus, StatusMeta> = {
   idle: {
     label: 'Idle',
     badgeText: 'IDLE',
-    dotColor: '#64748b',
-    bgColor: '#f1f5f9',
-    textColor: '#475569',
-    borderColor: '#e2e8f0',
+    dotColor: '#9ca3af',
+    bgColor: '#f3f4f6',
+    textColor: '#4b5563',
   },
   en_route: {
     label: 'En Route',
     badgeText: 'EN ROUTE',
-    dotColor: '#0284c7',
-    bgColor: '#e0f2fe',
-    textColor: '#0369a1',
-    borderColor: '#bae6fd',
+    dotColor: '#60a5fa',
+    bgColor: '#eff6ff',
+    textColor: '#1d4ed8',
   },
   delivered: {
     label: 'Delivered',
     badgeText: 'DELIVERED',
-    dotColor: '#16a34a',
-    bgColor: '#dcfce7',
-    textColor: '#15803d',
-    borderColor: '#bbf7d0',
+    dotColor: '#68d391',
+    bgColor: '#f0fdf4',
+    textColor: '#2a7a50',
   },
 };
 

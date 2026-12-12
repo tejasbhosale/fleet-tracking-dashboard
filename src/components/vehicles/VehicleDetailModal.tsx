@@ -13,11 +13,10 @@ import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import LocalGasStationRoundedIcon from '@mui/icons-material/LocalGasStationRounded';
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
-import MyLocationRoundedIcon from '@mui/icons-material/MyLocationRounded';
+import NearMeOutlinedIcon from '@mui/icons-material/NearMeOutlined';
 import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
 import SpeedRoundedIcon from '@mui/icons-material/SpeedRounded';
-import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded';
 import type { ReactNode } from 'react';
 import type { Vehicle } from '../../types/fleet';
 import {
@@ -39,23 +38,16 @@ interface DetailFieldCardProps {
   icon: ReactNode;
   label: string;
   children: ReactNode;
-  fullWidth?: boolean;
 }
 
-function DetailFieldCard({
-  icon,
-  label,
-  children,
-  fullWidth = false,
-}: DetailFieldCardProps) {
+function DetailFieldCard({ icon, label, children }: DetailFieldCardProps) {
   return (
     <Box
       sx={{
         p: 1.5,
         borderRadius: 2,
         bgcolor: '#f8fafc',
-        border: '1px solid #e2e8f0',
-        gridColumn: fullWidth ? '1 / -1' : 'auto',
+        borderLeft: '3px solid #2563eb',
       }}
     >
       <Box
@@ -64,15 +56,14 @@ function DetailFieldCard({
           alignItems: 'center',
           gap: 0.6,
           color: 'text.secondary',
-          mb: 0.75,
+          mb: 0.5,
         }}
       >
         {icon}
         <Typography
           sx={{
-            fontSize: '0.625rem',
-            fontWeight: 700,
-            letterSpacing: '0.05em',
+            fontSize: '0.6875rem',
+            letterSpacing: '0.02em',
           }}
         >
           {label}
@@ -140,7 +131,7 @@ export function VehicleDetailModal({
         backdrop: {
           sx: {
             backdropFilter: 'blur(4px)',
-            backgroundColor: 'rgba(15, 23, 42, 0.35)',
+            backgroundColor: 'rgba(0, 0, 0, 0.6)',
           },
         },
         paper: {
@@ -202,7 +193,12 @@ export function VehicleDetailModal({
           onClick={onClose}
           size="small"
           aria-label="Close vehicle details"
-          sx={{ color: 'text.secondary' }}
+          sx={{
+            color: 'text.primary',
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: 1,
+          }}
         >
           <CloseRoundedIcon fontSize="small" />
         </IconButton>
@@ -217,7 +213,7 @@ export function VehicleDetailModal({
           }}
         >
           <DetailFieldCard
-            icon={<TrendingUpRoundedIcon sx={{ fontSize: 13 }} />}
+            icon={<NearMeOutlinedIcon sx={{ fontSize: 13 }} />}
             label="STATUS"
           >
             <StatusBadge status={vehicle.status} />
@@ -278,16 +274,18 @@ export function VehicleDetailModal({
           </DetailFieldCard>
 
           <DetailFieldCard
-            icon={<MyLocationRoundedIcon sx={{ fontSize: 13 }} />}
+            icon={<NearMeOutlinedIcon sx={{ fontSize: 13 }} />}
             label="LOCATION"
           >
             <Typography
               sx={{
+                px: 1,
+                py: 0.75,
+                borderRadius: 1,
+                bgcolor: '#f3f4f6',
+                fontFamily: 'Menlo, Consolas, monospace',
                 fontSize: '0.8125rem',
-                fontWeight: 700,
-                color: 'text.primary',
                 lineHeight: 1.4,
-                fontVariantNumeric: 'tabular-nums',
               }}
             >
               {vehicle.currentLocation.lat.toFixed(6)},
@@ -313,7 +311,6 @@ export function VehicleDetailModal({
           <DetailFieldCard
             icon={<AccessTimeRoundedIcon sx={{ fontSize: 13 }} />}
             label="LAST UPDATED"
-            fullWidth
           >
             <Typography
               sx={{

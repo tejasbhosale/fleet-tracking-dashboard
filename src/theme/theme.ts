@@ -13,7 +13,7 @@ export const fleetTheme = createTheme({
       light: '#dcfce7',
     },
     background: {
-      default: '#f8fafc',
+      default: '#ffffff',
       paper: '#ffffff',
     },
     text: {
@@ -34,7 +34,8 @@ export const fleetTheme = createTheme({
     },
   },
   shape: {
-    borderRadius: 10,
+    // Base unit: `borderRadius: 2` in sx means 8px.
+    borderRadius: 4,
   },
   components: {
     MuiPaper: {

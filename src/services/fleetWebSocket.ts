@@ -10,7 +10,6 @@ export interface FleetWebSocketHandlers {
   onVehiclesSnapshot: (vehicles: Vehicle[], timestamp?: string) => void;
   onVehicleUpdated: (vehicle: Vehicle, timestamp?: string) => void;
   onStatisticsUpdated?: (statistics: FleetStatistics) => void;
-  onError?: (error: Event) => void;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -83,11 +82,6 @@ export class FleetWebSocketClient {
       this.handleRawMessage(event.data);
     };
 
-    ws.onerror = (event: Event) => {
-      if (this.socket !== ws) return;
-      this.handlers.onError?.(event);
-    };
-
     ws.onclose = () => {
       if (this.socket !== ws) return;
       this.socket = null;
@@ -108,7 +102,6 @@ export class FleetWebSocketClient {
       this.socket = null;
       ws.onopen = null;
       ws.onmessage = null;
-      ws.onerror = null;
       ws.onclose = null;
       ws.close();
     }

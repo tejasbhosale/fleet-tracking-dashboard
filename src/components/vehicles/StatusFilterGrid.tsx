@@ -37,7 +37,7 @@ export function StatusFilterGrid({
     {
       key: 'all',
       label: 'All',
-      dotColor: '#2563eb',
+      dotColor: '#9ca3af',
       count: statistics?.total ?? fallbackTotal,
     },
     ...FILTER_STATUSES.map((status) => ({
@@ -51,7 +51,7 @@ export function StatusFilterGrid({
   return (
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1.25 }}>
-        <TimelineRoundedIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
+        <TimelineRoundedIcon sx={{ fontSize: 16, color: 'text.primary' }} />
         <Typography
           variant="subtitle2"
           sx={{ fontWeight: 700, fontSize: '0.8125rem', color: 'text.primary' }}
@@ -78,17 +78,16 @@ export function StatusFilterGrid({
                 px: 1.25,
                 py: 0.9,
                 borderRadius: 2,
-                border: isActive ? '1px solid #93c5fd' : '1px solid #e2e8f0',
-                bgcolor: isActive ? '#eff6ff' : '#ffffff',
-                color: isActive ? '#1d4ed8' : 'text.primary',
+                border: isActive ? '1px solid #2563eb' : '1px solid #e2e8f0',
+                bgcolor: 'background.paper',
+                color: isActive ? '#2563eb' : 'text.primary',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'flex-start',
                 gap: 0.75,
                 transition: 'all 150ms ease',
                 '&:hover': {
-                  bgcolor: isActive ? '#dbeafe' : '#f8fafc',
-                  borderColor: isActive ? '#60a5fa' : '#cbd5e1',
+                  bgcolor: '#f8fafc',
                 },
               }}
             >
@@ -106,11 +105,10 @@ export function StatusFilterGrid({
                 component="span"
                 sx={{
                   fontSize: '0.75rem',
-                  fontWeight: isActive ? 700 : 600,
                   whiteSpace: 'nowrap',
                 }}
               >
-                {option.label} ( {option.count} )
+                {option.label} (&nbsp;<strong>{option.count}</strong>&nbsp;)
               </Typography>
             </ButtonBase>
           );
