@@ -50,7 +50,13 @@ export function VehicleTable({
   return (
     <Box
       component="section"
-      sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}
+      sx={{
+        flex: 1,
+        minWidth: 0,
+        minHeight: 0,
+        display: 'flex',
+        flexDirection: 'column',
+      }}
     >
       <Box
         sx={{
@@ -77,7 +83,7 @@ export function VehicleTable({
             py: 0.5,
             border: '1px solid',
             borderColor: 'divider',
-            borderRadius: 99,
+            borderRadius: '9999px',
             fontWeight: 600,
             fontSize: '0.75rem',
             lineHeight: 1.4,
@@ -90,7 +96,7 @@ export function VehicleTable({
 
       {isFiltering && <LinearProgress sx={{ height: 2 }} />}
 
-      <TableContainer sx={{ flex: 1 }}>
+      <TableContainer sx={{ flex: 1, minHeight: 0 }}>
         <Table
           stickyHeader
           size="small"

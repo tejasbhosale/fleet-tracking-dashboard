@@ -17,6 +17,7 @@ import NearMeOutlinedIcon from '@mui/icons-material/NearMeOutlined';
 import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
 import PhoneOutlinedIcon from '@mui/icons-material/PhoneOutlined';
 import SpeedRoundedIcon from '@mui/icons-material/SpeedRounded';
+import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded';
 import type { ReactNode } from 'react';
 import type { Vehicle } from '../../types/fleet';
 import {
@@ -38,9 +39,15 @@ interface DetailFieldCardProps {
   icon: ReactNode;
   label: string;
   children: ReactNode;
+  fullWidth?: boolean;
 }
 
-function DetailFieldCard({ icon, label, children }: DetailFieldCardProps) {
+function DetailFieldCard({
+  icon,
+  label,
+  children,
+  fullWidth = false,
+}: DetailFieldCardProps) {
   return (
     <Box
       sx={{
@@ -48,6 +55,7 @@ function DetailFieldCard({ icon, label, children }: DetailFieldCardProps) {
         borderRadius: 2,
         bgcolor: '#f8fafc',
         borderLeft: '3px solid #2563eb',
+        gridColumn: fullWidth ? '1 / -1' : 'auto',
       }}
     >
       <Box
@@ -96,11 +104,11 @@ function TelemetryProgress({ value }: { value: number }) {
         value={clamped}
         sx={{
           height: 6,
-          borderRadius: 99,
+          borderRadius: '9999px',
           bgcolor: '#e2e8f0',
           '& .MuiLinearProgress-bar': {
             bgcolor: barColor,
-            borderRadius: 99,
+            borderRadius: '9999px',
           },
         }}
       />
@@ -213,7 +221,7 @@ export function VehicleDetailModal({
           }}
         >
           <DetailFieldCard
-            icon={<NearMeOutlinedIcon sx={{ fontSize: 13 }} />}
+            icon={<TrendingUpRoundedIcon sx={{ fontSize: 13 }} />}
             label="STATUS"
           >
             <StatusBadge status={vehicle.status} />
@@ -311,6 +319,7 @@ export function VehicleDetailModal({
           <DetailFieldCard
             icon={<AccessTimeRoundedIcon sx={{ fontSize: 13 }} />}
             label="LAST UPDATED"
+            fullWidth
           >
             <Typography
               sx={{

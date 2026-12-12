@@ -1,4 +1,5 @@
 import { Box, Typography } from '@mui/material';
+import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 
 export function Header() {
   return (
@@ -9,9 +10,20 @@ export function Header() {
       <Typography
         variant="h6"
         component="h1"
-        sx={{ fontWeight: 700, fontSize: '1.125rem', lineHeight: 1.4 }}
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1,
+          fontWeight: 700,
+          fontSize: '1.125rem',
+          lineHeight: 1.4,
+        }}
       >
-        <span aria-hidden="true">🚛</span> Fleet Tracking Dashboard
+        <LocalShippingOutlinedIcon
+          aria-hidden="true"
+          sx={{ fontSize: 20, color: 'text.primary' }}
+        />
+        Fleet Tracking Dashboard
       </Typography>
       <Typography
         variant="caption"

@@ -17,7 +17,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
         alignItems: 'center',
         px: 1,
         py: 0.4,
-        borderRadius: 99,
+        borderRadius: '9999px',
         fontSize: '0.6875rem',
         fontWeight: 700,
         letterSpacing: '0.03em',
