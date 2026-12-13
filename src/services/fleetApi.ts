@@ -36,11 +36,12 @@ async function fetchJson<T>(path: string, signal?: AbortSignal): Promise<T> {
     | null;
 
   if (!response.ok || !payload || !payload.success) {
-    const errorMessage =
-      payload && !payload.success
-        ? payload.message || payload.error
-        : `Request failed with status ${response.status}`;
-    throw new FleetApiError(errorMessage, response.status);
+    const serverMessage =
+      payload && !payload.success ? payload.message || payload.error : null;
+    throw new FleetApiError(
+      serverMessage || `Request failed with status ${response.status}`,
+      response.status,
+    );
   }
 
   return payload.data;

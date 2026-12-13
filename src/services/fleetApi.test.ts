@@ -138,6 +138,19 @@ describe('fleetApi (mocked contract tests)', () => {
     await expect(fetchVehicles()).rejects.toBeInstanceOf(FleetApiError);
   });
 
+  it('uses a default message when an error response has none', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response('{}', { status: 500 })),
+    );
+
+    await expect(fetchVehicles()).rejects.toMatchObject({
+      name: 'FleetApiError',
+      message: 'Request failed with status 500',
+      status: 500,
+    });
+  });
+
   it('rethrows AbortError when cancelled while reading the response body', async () => {
     const controller = new AbortController();
     const abortError = new DOMException('Aborted', 'AbortError');
