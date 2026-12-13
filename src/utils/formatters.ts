@@ -107,6 +107,7 @@ export function getTelemetryBarColor(percent: number): string {
   return '#16a34a';
 }
 
+// fallback fucntion to calculate if other api fails
 export function computeStatisticsFromVehicles(
   vehicles: Vehicle[],
   timestamp?: string,

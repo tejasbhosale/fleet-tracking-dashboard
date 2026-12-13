@@ -23,8 +23,6 @@ export function FleetStatsGrid({
   statistics,
   lastSyncAtMs,
 }: FleetStatsGridProps) {
-  const relativeText = useRelativeTime(lastSyncAtMs);
-
   const avgSpeedDisplay =
     statistics !== null
       ? Number.isInteger(statistics.average_speed)
@@ -119,24 +117,32 @@ export function FleetStatsGrid({
         ))}
       </Box>
 
-      <Box
-        sx={{
-          mt: 1.5,
-          py: 1,
-          borderRadius: 1,
-          bgcolor: '#f8fafc',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 0.5,
-          color: 'text.secondary',
-        }}
-      >
-        <AccessTimeRoundedIcon sx={{ fontSize: 12 }} />
-        <Typography sx={{ fontSize: '0.6875rem' }}>
-          {relativeText} • Next update in ~3 minutes
-        </Typography>
-      </Box>
+      <RelativeTimeLabel lastSyncAtMs={lastSyncAtMs} />
+    </Box>
+  );
+}
+
+function RelativeTimeLabel({ lastSyncAtMs }: { lastSyncAtMs: number | null }) {
+  const relativeText = useRelativeTime(lastSyncAtMs);
+
+  return (
+    <Box
+      sx={{
+        mt: 1.5,
+        py: 1,
+        borderRadius: 1,
+        bgcolor: '#f8fafc',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 0.5,
+        color: 'text.secondary',
+      }}
+    >
+      <AccessTimeRoundedIcon sx={{ fontSize: 12 }} />
+      <Typography sx={{ fontSize: '0.6875rem' }}>
+        {relativeText} • Next update in ~3 minutes
+      </Typography>
     </Box>
   );
 }
