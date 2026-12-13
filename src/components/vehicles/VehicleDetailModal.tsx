@@ -53,8 +53,9 @@ function DetailFieldCard({
       sx={{
         p: 1.5,
         borderRadius: 2,
-        bgcolor: '#f8fafc',
-        borderLeft: '3px solid #2563eb',
+        bgcolor: 'surface.subtle',
+        borderLeft: '3px solid',
+        borderLeftColor: 'accent.main',
         gridColumn: fullWidth ? '1 / -1' : 'auto',
       }}
     >
@@ -105,7 +106,7 @@ function TelemetryProgress({ value }: { value: number }) {
         sx={{
           height: 6,
           borderRadius: '9999px',
-          bgcolor: '#e2e8f0',
+          bgcolor: 'divider',
           '& .MuiLinearProgress-bar': {
             bgcolor: barColor,
             borderRadius: '9999px',
@@ -146,7 +147,10 @@ export function VehicleDetailModal({
           sx: {
             borderRadius: 3,
             maxWidth: 460,
-            border: '1px solid #e2e8f0',
+            // Removes the grey overlay MUI adds to dialogs in dark mode.
+            backgroundImage: 'none',
+            border: '1px solid',
+            borderColor: 'divider',
             boxShadow: '0 20px 50px rgba(15, 23, 42, 0.18)',
           },
         },
@@ -290,7 +294,7 @@ export function VehicleDetailModal({
                 px: 1,
                 py: 0.75,
                 borderRadius: 1,
-                bgcolor: '#f3f4f6',
+                bgcolor: 'surface.muted',
                 fontFamily: 'Menlo, Consolas, monospace',
                 fontSize: '0.8125rem',
                 lineHeight: 1.4,

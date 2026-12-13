@@ -11,10 +11,10 @@ const WS_STATUS_DISPLAY: Record<
   WsConnectionStatus,
   { label: string; color: string }
 > = {
-  connected: { label: 'Live Updates Active', color: '#2a7a50' },
-  connecting: { label: 'Connecting Live Feed...', color: '#b45309' },
-  reconnecting: { label: 'Reconnecting Live Feed...', color: '#b45309' },
-  disconnected: { label: 'Live Updates Paused', color: '#dc2626' },
+  connected: { label: 'Live Updates Active', color: 'connection.live' },
+  connecting: { label: 'Connecting Live Feed...', color: 'connection.pending' },
+  reconnecting: { label: 'Reconnecting Live Feed...', color: 'connection.pending' },
+  disconnected: { label: 'Live Updates Paused', color: 'connection.offline' },
 };
 
 export function LiveStatusPill({ status }: LiveStatusPillProps) {

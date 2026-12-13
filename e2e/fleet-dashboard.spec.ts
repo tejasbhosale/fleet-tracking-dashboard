@@ -172,4 +172,23 @@ test.describe('Fleet Tracking Dashboard E2E', () => {
     await expect(alert).toBeHidden();
     await expect(page.getByText('Vehicles (3)')).toBeVisible();
   });
+
+  test('switches to dark mode and remembers it after a reload', async ({
+    page,
+  }) => {
+    await setupFleetMocks(page);
+    await page.goto('/');
+
+    const body = page.locator('body');
+    await expect(body).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+
+    await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+    await expect(body).toHaveCSS('background-color', 'rgb(11, 18, 32)');
+
+    await page.reload();
+    await expect(body).toHaveCSS('background-color', 'rgb(11, 18, 32)');
+    await expect(
+      page.getByRole('button', { name: 'Switch to light mode' }),
+    ).toBeVisible();
+  });
 });

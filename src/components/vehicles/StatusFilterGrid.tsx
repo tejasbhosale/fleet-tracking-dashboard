@@ -78,16 +78,17 @@ export function StatusFilterGrid({
                 px: 1.25,
                 py: 0.9,
                 borderRadius: 2,
-                border: isActive ? '1px solid #2563eb' : '1px solid #e2e8f0',
+                border: '1px solid',
+                borderColor: isActive ? 'accent.main' : 'divider',
                 bgcolor: 'background.paper',
-                color: isActive ? '#2563eb' : 'text.primary',
+                color: isActive ? 'accent.main' : 'text.primary',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'flex-start',
                 gap: 0.75,
                 transition: 'all 150ms ease',
                 '&:hover': {
-                  bgcolor: '#f8fafc',
+                  bgcolor: 'surface.subtle',
                 },
               }}
             >

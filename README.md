@@ -8,6 +8,7 @@ Real-time Fleet Tracking Dashboard built with **React 19**, **TypeScript**, **Vi
 - **Fleet Statistics Panel**: Displays live **Total Fleet**, **Avg Speed**, **Moving** (`en_route`), **Last Update** timestamp, and a live relative-time ticker (`Updated Xs ago • Next update in ~3 minutes`).
 - **Status Filtering with Counts**: Interactive filter cards (`All`, `Idle`, `En Route`, `Delivered`) powered by `/api/vehicles` and `/api/vehicles/status/{status}` with `AbortController` race-condition protection.
 - **Vehicle Details Modal**: Clicking any vehicle row (or pressing `Enter`/`Space` while focused) opens an accessible modal showing driver info, phone, status, current speed, destination, 6-decimal coordinates, battery & fuel progress bars, and last updated timestamp, backed by `/api/vehicles/{id}` and live WebSocket updates.
+- **Dark Mode (bonus)**: A header toggle switches between light (default, matching the mockups) and dark. The choice is remembered in the browser.
 
 ## Architecture
 

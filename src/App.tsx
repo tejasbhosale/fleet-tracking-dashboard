@@ -75,8 +75,8 @@ function DashboardContent() {
 
 export default function App() {
   return (
-    <ThemeProvider theme={fleetTheme}>
-      <CssBaseline />
+    <ThemeProvider theme={fleetTheme} defaultMode="light" noSsr>
+      <CssBaseline enableColorScheme />
       <FleetProvider>
         <DashboardContent />
       </FleetProvider>

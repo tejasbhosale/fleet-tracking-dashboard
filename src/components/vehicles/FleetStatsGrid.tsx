@@ -79,7 +79,7 @@ export function FleetStatsGrid({
               p: 1.5,
               borderRadius: 2,
               textAlign: 'center',
-              bgcolor: '#ffffff',
+              bgcolor: 'background.paper',
             }}
           >
             <Typography
@@ -131,7 +131,7 @@ function RelativeTimeLabel({ lastSyncAtMs }: { lastSyncAtMs: number | null }) {
         mt: 1.5,
         py: 1,
         borderRadius: 1,
-        bgcolor: '#f8fafc',
+        bgcolor: 'surface.subtle',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

@@ -87,7 +87,7 @@ export function VehicleTable({
             fontWeight: 600,
             fontSize: '0.75rem',
             lineHeight: 1.4,
-            color: isLive ? '#2a7a50' : '#b45309',
+            color: isLive ? 'connection.live' : 'connection.pending',
           }}
         >
           {isLive ? 'Live' : 'Syncing'}
@@ -117,13 +117,14 @@ export function VehicleTable({
                 <TableCell
                   key={column}
                   sx={{
-                    bgcolor: '#f8fafc',
-                    color: '#334155',
+                    bgcolor: 'surface.subtle',
+                    color: 'tableHeader.text',
                     fontWeight: 600,
                     fontSize: '0.75rem',
                     py: 1,
                     whiteSpace: 'nowrap',
-                    borderBottom: '1px solid #e2e8f0',
+                    borderBottom: '1px solid',
+                    borderColor: 'divider',
                   }}
                 >
                   {column}
@@ -166,16 +167,17 @@ export function VehicleTable({
                   }}
                   sx={{
                     cursor: 'pointer',
-                    '&:hover': { bgcolor: '#f8fafc' },
+                    '&:hover': { bgcolor: 'surface.subtle' },
                     '&:focus-visible': {
-                      outline: '2px solid #2563eb',
+                      outline: '2px solid',
+                      outlineColor: 'accent.main',
                       outlineOffset: -2,
                     },
                   }}
                 >
                   <TableCell
                     sx={{
-                      color: '#2563eb',
+                      color: 'accent.main',
                       textDecoration: 'underline',
                       whiteSpace: 'nowrap',
                     }}
@@ -196,7 +198,7 @@ export function VehicleTable({
                         px: 0.9,
                         py: 0.25,
                         borderRadius: 1,
-                        bgcolor: '#f3f4f6',
+                        bgcolor: 'surface.muted',
                         fontWeight: 700,
                         whiteSpace: 'nowrap',
                       }}

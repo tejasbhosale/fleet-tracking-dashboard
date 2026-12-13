@@ -4,6 +4,7 @@ export interface StatusMeta {
   label: string;
   badgeText: string;
   dotColor: string;
+  /** Theme palette paths, so badges follow light and dark mode. */
   bgColor: string;
   textColor: string;
 }
@@ -13,22 +14,22 @@ export const STATUS_META: Record<VehicleStatus, StatusMeta> = {
     label: 'Idle',
     badgeText: 'IDLE',
     dotColor: '#9ca3af',
-    bgColor: '#f3f4f6',
-    textColor: '#4b5563',
+    bgColor: 'vehicleStatus.idle.bg',
+    textColor: 'vehicleStatus.idle.text',
   },
   en_route: {
     label: 'En Route',
     badgeText: 'EN ROUTE',
     dotColor: '#60a5fa',
-    bgColor: '#eff6ff',
-    textColor: '#1d4ed8',
+    bgColor: 'vehicleStatus.enRoute.bg',
+    textColor: 'vehicleStatus.enRoute.text',
   },
   delivered: {
     label: 'Delivered',
     badgeText: 'DELIVERED',
     dotColor: '#68d391',
-    bgColor: '#f0fdf4',
-    textColor: '#2a7a50',
+    bgColor: 'vehicleStatus.delivered.bg',
+    textColor: 'vehicleStatus.delivered.text',
   },
 };
 
