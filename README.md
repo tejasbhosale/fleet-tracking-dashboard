@@ -2,6 +2,8 @@
 
 Real-time Fleet Tracking Dashboard built with **React 19**, **TypeScript**, **Vite**, and **Material UI (MUI)** for the LogiNext UI Programming Challenge.
 
+# App link https://tejasbhosale.github.io/fleet-tracking-dashboard/
+
 ## Features Implemented
 
 - **Real-Time Vehicle Monitoring**: Fetches initial data from `/api/vehicles` and `/api/statistics`, and maintains a live RFC 6455 WebSocket connection (`wss://case-study-26cf.onrender.com`) with exponential-backoff reconnection.
