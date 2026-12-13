@@ -191,4 +191,38 @@ test.describe('Fleet Tracking Dashboard E2E', () => {
       page.getByRole('button', { name: 'Switch to light mode' }),
     ).toBeVisible();
   });
+
+  test('shows filtered vehicles on the map and opens the modal from a marker', async ({
+    page,
+  }) => {
+    await setupFleetMocks(page);
+    await page.route('https://tile.openstreetmap.org/**', (route) =>
+      route.abort(),
+    );
+    await page.goto('/');
+    await expect(page.getByText('Vehicles (3)')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Map' }).click();
+    const markers = page.locator('path.leaflet-interactive');
+    await expect(markers).toHaveCount(3);
+
+    await page.getByRole('button', { name: /En Route/i }).click();
+    await expect(markers).toHaveCount(1);
+
+    // The map refits to the filtered vehicles, so a lone marker is centred.
+    const mapBox = await page.locator('.leaflet-container').boundingBox();
+    await expect
+      .poll(async () => {
+        const box = await markers.first().boundingBox();
+        if (!box || !mapBox) return Infinity;
+        return Math.hypot(
+          box.x + box.width / 2 - (mapBox.x + mapBox.width / 2),
+          box.y + box.height / 2 - (mapBox.y + mapBox.height / 2),
+        );
+      })
+      .toBeLessThan(5);
+
+    await markers.first().click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+  });
 });
