@@ -6,9 +6,11 @@ interface FleetPalette {
   surface: { subtle: string; muted: string };
   tableHeader: { text: string };
   connection: { live: string; pending: string; offline: string };
+  telemetry: { low: string; medium: string; high: string };
+  mapMarker: { stroke: string };
   vehicleStatus: Record<
     'idle' | 'enRoute' | 'delivered',
-    { bg: string; text: string }
+    { bg: string; text: string; dot: string }
   >;
 }
 
@@ -29,10 +31,13 @@ const lightPalette = {
   surface: { subtle: '#f8fafc', muted: '#f3f4f6' },
   tableHeader: { text: '#334155' },
   connection: { live: '#2a7a50', pending: '#b45309', offline: '#dc2626' },
+  telemetry: { low: '#ec3f18', medium: '#f59e0b', high: '#16a34a' },
+  // OpenStreetMap tiles are always light, so marker outlines stay dark in both modes.
+  mapMarker: { stroke: '#1e293b' },
   vehicleStatus: {
-    idle: { bg: '#f3f4f6', text: '#4b5563' },
-    enRoute: { bg: '#eff6ff', text: '#1d4ed8' },
-    delivered: { bg: '#f0fdf4', text: '#2a7a50' },
+    idle: { bg: '#f3f4f6', text: '#4b5563', dot: '#9ca3af' },
+    enRoute: { bg: '#eff6ff', text: '#1d4ed8', dot: '#60a5fa' },
+    delivered: { bg: '#f0fdf4', text: '#2a7a50', dot: '#68d391' },
   },
 };
 
@@ -46,10 +51,12 @@ const darkPalette: typeof lightPalette = {
   surface: { subtle: '#1e293b', muted: '#334155' },
   tableHeader: { text: '#cbd5e1' },
   connection: { live: '#4ade80', pending: '#fbbf24', offline: '#f87171' },
+  telemetry: { low: '#f87171', medium: '#fbbf24', high: '#4ade80' },
+  mapMarker: { stroke: '#1e293b' },
   vehicleStatus: {
-    idle: { bg: '#334155', text: '#cbd5e1' },
-    enRoute: { bg: '#1e3a8a', text: '#bfdbfe' },
-    delivered: { bg: '#14532d', text: '#bbf7d0' },
+    idle: { bg: '#334155', text: '#cbd5e1', dot: '#94a3b8' },
+    enRoute: { bg: '#1e3a8a', text: '#bfdbfe', dot: '#60a5fa' },
+    delivered: { bg: '#14532d', text: '#bbf7d0', dot: '#4ade80' },
   },
 };
 

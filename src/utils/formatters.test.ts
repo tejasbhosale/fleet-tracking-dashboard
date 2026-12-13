@@ -48,9 +48,9 @@ describe('formatters', () => {
   });
 
   it('selects telemetry bar colors by threshold', () => {
-    expect(getTelemetryBarColor(20)).toBe('#ec3f18');
-    expect(getTelemetryBarColor(44)).toBe('#f59e0b');
-    expect(getTelemetryBarColor(80)).toBe('#16a34a');
+    expect(getTelemetryBarColor(20)).toBe('telemetry.low');
+    expect(getTelemetryBarColor(44)).toBe('telemetry.medium');
+    expect(getTelemetryBarColor(80)).toBe('telemetry.high');
   });
 
   it('computes fleet statistics from vehicles with integer average speed', () => {

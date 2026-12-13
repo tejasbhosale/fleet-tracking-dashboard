@@ -1,4 +1,5 @@
 import { Box, Typography } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import { CircleMarker, MapContainer, TileLayer, Tooltip } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useFleet } from '../../hooks/useFleet';
@@ -16,6 +17,8 @@ export default function VehicleMap({
   onSelectVehicle,
 }: VehicleMapProps) {
   const { activeFilter } = useFleet();
+  const theme = useTheme();
+  const palette = (theme.vars ?? theme).palette;
 
   if (vehicles.length === 0) {
     return (
@@ -57,9 +60,11 @@ export default function VehicleMap({
             center={vehicle.currentLocation}
             radius={9}
             pathOptions={{
-              color: '#1e293b',
+              color: palette.mapMarker.stroke,
               weight: 2,
-              fillColor: getStatusMeta(vehicle.status).dotColor,
+              fillColor:
+                palette.vehicleStatus[getStatusMeta(vehicle.status).themeKey]
+                  .dot,
               fillOpacity: 1,
             }}
             eventHandlers={{ click: () => onSelectVehicle(vehicle) }}

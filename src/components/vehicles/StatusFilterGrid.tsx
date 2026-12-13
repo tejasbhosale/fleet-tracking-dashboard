@@ -37,7 +37,7 @@ export function StatusFilterGrid({
     {
       key: 'all',
       label: 'All',
-      dotColor: '#9ca3af',
+      dotColor: STATUS_META.idle.dotColor,
       count: statistics?.total ?? fallbackTotal,
     },
     ...FILTER_STATUSES.map((status) => ({

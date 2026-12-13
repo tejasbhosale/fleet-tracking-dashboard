@@ -1,10 +1,13 @@
 import type { FleetStatistics, Vehicle, VehicleStatus } from '../types/fleet';
 
+export type VehicleStatusThemeKey = 'idle' | 'enRoute' | 'delivered';
+
 export interface StatusMeta {
   label: string;
   badgeText: string;
+  themeKey: VehicleStatusThemeKey;
+  /** Theme palette paths, so badges and dots follow light and dark mode. */
   dotColor: string;
-  /** Theme palette paths, so badges follow light and dark mode. */
   bgColor: string;
   textColor: string;
 }
@@ -13,21 +16,24 @@ export const STATUS_META: Record<VehicleStatus, StatusMeta> = {
   idle: {
     label: 'Idle',
     badgeText: 'IDLE',
-    dotColor: '#9ca3af',
+    themeKey: 'idle',
+    dotColor: 'vehicleStatus.idle.dot',
     bgColor: 'vehicleStatus.idle.bg',
     textColor: 'vehicleStatus.idle.text',
   },
   en_route: {
     label: 'En Route',
     badgeText: 'EN ROUTE',
-    dotColor: '#60a5fa',
+    themeKey: 'enRoute',
+    dotColor: 'vehicleStatus.enRoute.dot',
     bgColor: 'vehicleStatus.enRoute.bg',
     textColor: 'vehicleStatus.enRoute.text',
   },
   delivered: {
     label: 'Delivered',
     badgeText: 'DELIVERED',
-    dotColor: '#68d391',
+    themeKey: 'delivered',
+    dotColor: 'vehicleStatus.delivered.dot',
     bgColor: 'vehicleStatus.delivered.bg',
     textColor: 'vehicleStatus.delivered.text',
   },
@@ -103,9 +109,9 @@ export function formatRelativeAge(timestampMs: number | null, nowMs: number): st
 }
 
 export function getTelemetryBarColor(percent: number): string {
-  if (percent <= 25) return '#ec3f18';
-  if (percent <= 55) return '#f59e0b';
-  return '#16a34a';
+  if (percent <= 25) return 'telemetry.low';
+  if (percent <= 55) return 'telemetry.medium';
+  return 'telemetry.high';
 }
 
 // fallback fucntion to calculate if other api fails
